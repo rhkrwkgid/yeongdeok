@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>영덕 상점</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1b3f70;--sky:#e4f1fb;--line:#c3d8ea;--ink:#22303c;--orange:#c94a17;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 17px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header{padding:56px 0 32px}
+h1{margin:0;font:700 clamp(44px,7vw,76px)/1.15 "Gowun Batang","Noto Serif CJK KR",serif;color:var(--navy)}
+header p{margin:12px 0 0;font-size:clamp(18px,2vw,22px)}
+#shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:28px;padding:0;margin:0;list-style:none}
+.shop a{display:flex;flex-direction:column;height:100%;background:var(--white);color:inherit;text-decoration:none;border-radius:6px;overflow:hidden}
+.shop img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.shop .txt{padding:20px 22px 24px;display:flex;flex-direction:column;flex:1}
+.shop h2{margin:0;font:700 28px/1.3 "Gowun Batang","Noto Serif CJK KR",serif;color:var(--navy)}
+.shop .team{margin:2px 0 14px;font-weight:500}
+.shop .line{margin:-6px 0 18px}
+.shop .go{margin-top:auto;font-weight:700;color:var(--orange)}
+.shop a:hover .go,.shop a:focus-visible .go{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+#empty{margin:0;padding:44px 28px;background:var(--white);border-radius:6px;font-size:20px}
+#empty a{color:var(--orange);font-weight:700}
+footer{padding:44px 0 56px}
+footer p{margin:0 0 18px}
+button{font:inherit;font-weight:700;border-radius:6px;padding:11px 18px;border:1px solid var(--navy);background:var(--white);color:var(--navy);cursor:pointer}
+button.main{background:var(--navy);color:var(--white)}
+#desk{background:var(--white);border-radius:6px;padding:28px;margin-bottom:28px}
+#desk h2{margin:0 0 4px;font-size:22px;color:var(--navy)}
+#desk>p{margin:0 0 20px}
+.row{display:grid;grid-template-columns:1fr 1.1fr 1.7fr 2fr auto;gap:12px;align-items:end;padding:16px 0;border-top:1px solid var(--line)}
+label{display:block;font-size:15px;font-weight:500}
+input,select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;font-size:16px;color:inherit;background:var(--white);border:1px solid #7d95ab;border-radius:6px}
+.err{grid-column:1/-1;margin:0;color:#a3260b;font-weight:500}
+.act{display:flex;flex-wrap:wrap;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+#msg{margin:14px 0 0;font-weight:500}
+[hidden]{display:none!important}
+@media(max-width:900px){.row{grid-template-columns:1fr 1fr}.row .wide{grid-column:1/-1}}
+@media(max-width:520px){header{padding:36px 0 24px}.row{grid-template-columns:1fr}#desk{padding:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>영덕 상점</h1>
+  <p id="lead"></p>
+</header>
+<main>
+  <section id="desk" hidden aria-label="가게 등록">
+    <h2>가게 등록</h2>
+    <p>팀마다 한 줄씩 채우고 저장한 뒤, 주소를 복사해 학생들에게 보내세요.</p>
+    <div id="rows"></div>
+    <div class="act">
+      <button type="button" id="add">팀 추가</button>
+      <button type="button" id="save" class="main">저장하고 가게 열기</button>
+      <button type="button" id="copy">학생에게 보낼 주소 복사</button>
+    </div>
+    <p id="msg" role="status"></p>
+    <input id="url" readonly hidden aria-label="학생에게 보낼 주소">
+  </section>
+  <p id="empty" hidden>아직 문을 연 가게가 없어요. 먼저 강사 견본 <a href="../" target="_blank" rel="noopener">복숭아 오후</a>를 둘러보세요.</p>
+  <ul id="shops"></ul>
+</main>
+<footer>
+  <p>여기 있는 상품은 모두 교육용 가상 상품이고 사진은 AI로 만들었습니다. 실제로 판매하지 않아요.</p>
+  <button type="button" id="edit" aria-expanded="false" aria-controls="desk">강사용: 가게 등록</button>
+</footer>
+</div>
+<script>
+const GOODS=[['1_pogu','포구의 아침','대게 누룽지죽'],['2_miyeok','미역 한 줌','한 그릇 돌미역'],['3_gajami','둘이서 가자미','반건조 물가자미'],['4_pesto','겨울 초록','시금치 페스토'],['5_apple','사과 한 알','사과칩'],['6_tea','모래밭 찻잎','갯방풍 잎차'],['7_hankie','파란 길 손수건','바닷길 그림 손수건'],['8_barefoot','맨발 한 시간','맨발 걷기 꾸러미']];
+// 링크를 받아 줄 사이트. 다른 곳을 쓰려면 여기에 더하세요
+const HOSTS=['canva.site','canva.link','canva.com','g.co','gemini.google.com','github.io'];
+const NUM=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
+const KEY='yd-store',MAX=10,$=id=>document.getElementById(id);
+const goodUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'&&HOSTS.some(h=>x.hostname===h||x.hostname.endsWith('.'+h))?x.href:''}catch{return ''}};
+const clean=a=>(Array.isArray(a)?a:[]).slice(0,MAX).filter(Array.isArray).map(r=>[String(r[0]||'').slice(0,20),Math.min(7,Math.max(0,r[1]|0)),String(r[2]||'').slice(0,50),goodUrl(String(r[3]||''))]).filter(r=>r[0]&&r[3]);
+const enc=a=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(a)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+function load(){try{const h=location.hash.match(/^#t=(.+)$/);if(h)return clean(dec(h[1]))}catch{}try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch{return []}}
+let teams=load();
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+function draw(){
+  $('shops').replaceChildren(...teams.map(([n,g,l,u])=>{const [f,name,kind]=GOODS[g];
+    return el('li',{className:'shop'},el('a',{href:u,target:'_blank',rel:'noopener'},
+      el('img',{src:`img/${f}.jpg`,alt:`${name}, ${kind}`,width:960,height:720}),
+      el('div',{className:'txt'},el('h2',{textContent:name}),el('p',{className:'team',textContent:`${n} · ${kind}`}),...(l?[el('p',{className:'line',textContent:l})]:[]),el('span',{className:'go',textContent:'가게 들어가기'}))))}));
+  $('empty').hidden=teams.length>0;
+  $('lead').textContent=teams.length?`이틀 동안 문을 연 ${NUM[teams.length]} 가게를 둘러보세요.`:'이틀 동안 우리가 만든 가게가 이곳에 모입니다.';
+}
+function row(r=['',0,'','']){
+  const F=(t,c,node)=>el('label',{className:c},t,node);
+  const n=el('input',{value:r[0],maxLength:20}),g=el('select'),l=el('input',{value:r[2],maxLength:50}),u=el('input',{value:r[3],type:'url',placeholder:'https://'}),e=el('p',{className:'err',hidden:true});
+  GOODS.forEach(([,a,b],i)=>g.append(el('option',{value:i,textContent:`${a} (${b})`})));g.value=r[1];
+  const d=el('button',{type:'button',textContent:'빼기'});
+  const w=el('div',{className:'row'},F('팀 이름','',n),F('상품','',g),F('한 줄 소개','wide',l),F('상세페이지 링크','wide',u),d,e);
+  d.onclick=()=>{w.remove();$('add').disabled=false};
+  w.read=()=>[n.value.trim(),+g.value,l.value.trim(),u.value.trim()];
+  w.fail=t=>{e.textContent=t;e.hidden=!t};
+  $('rows').append(w);$('add').disabled=$('rows').children.length>=MAX;return n}
+function save(){
+  let ok=true;const out=[];
+  for(const w of $('rows').children){const r=w.read();w.fail('');
+    if(!r[0]&&!r[2]&&!r[3])continue;
+    if(!r[0]){w.fail('팀 이름을 적어 주세요.');ok=false}
+    else if(!goodUrl(r[3])){w.fail('캔바나 제미나이에서 만든 https 링크를 넣어 주세요.');ok=false}
+    else out.push(r)}
+  if(!ok){$('msg').textContent='빨간 글씨가 있는 줄을 고쳐 주세요.';return false}
+  teams=clean(out);try{localStorage.setItem(KEY,JSON.stringify(teams))}catch{}
+  history.replaceState(null,'',teams.length?'#t='+enc(teams):location.pathname);draw();
+  $('msg').textContent=teams.length?'저장했어요. 아래에서 가게를 확인하세요.':'등록한 가게가 없어요.';$('url').hidden=true;return true}
+$('add').onclick=()=>row().focus();
+$('save').onclick=save;
+$('copy').onclick=async()=>{if(!save()||!teams.length)return;
+  try{await navigator.clipboard.writeText(location.href);$('msg').textContent='주소를 복사했어요. 노션이나 단톡방에 붙여 넣으세요.'}
+  catch{$('url').value=location.href;$('url').hidden=false;$('url').select();$('msg').textContent='아래 주소를 직접 복사해 주세요.'}};
+$('edit').onclick=()=>{const o=$('desk').hidden;$('desk').hidden=!o;$('edit').setAttribute('aria-expanded',o);
+  if(o){$('msg').textContent='';$('url').hidden=true;$('rows').replaceChildren();(teams.length?teams:[undefined]).forEach(r=>row(r));$('desk').scrollIntoView();$('rows').querySelector('input').focus({preventScroll:true})}};
+addEventListener('hashchange',()=>{teams=load();draw()});
+draw();
+</script>
+</body>
+</html>
